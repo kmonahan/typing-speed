@@ -1,0 +1,58 @@
+from math import floor
+from tkinter import *
+
+PINK = "#e2979c"
+RED = "#e7305b"
+GREEN = "#9bdeac"
+YELLOW = "#f7f5dd"
+FONT_NAME = "Courier New"
+
+window = Tk()
+window.title("Typing Speed Test")
+window.config(padx=100, pady=50, bg=YELLOW)
+timer: str | None = None
+
+def update_label(label_text):
+    title.config(text=label_text)
+
+def count_down(count):
+    global timer
+    minutes = floor(count / 60)
+    seconds = count % 60
+    timer_canvas.itemconfig(timer_text, text=f"{minutes:02}:{seconds:02}")
+    if count > 0:
+        timer = window.after(1000, count_down, count - 1)
+    else:
+        pass
+
+def start_test():
+    timer_amt = 60
+    load_text()
+    update_label("Test Underway")
+    count_down(timer_amt)
+
+def load_text():
+    with open("sample-text.txt") as sample_text:
+        sample_contents = sample_text.read()
+        sample_words = [word for word in sample_contents.split(' ') if len(word) >=3]
+        test_canvas.itemconfig(test_text, text=" ".join(sample_words[:20]))
+
+
+title = Label(text="Typing Speed Test", bg=YELLOW, fg=RED, font=(FONT_NAME, 48, ""))
+title.grid(column=1, row=0)
+
+test_canvas = Canvas(width=580, height=128, bg="#fff")
+test_text = test_canvas.create_text(10, 10, fill="#000", font=(FONT_NAME, 18, "normal"), anchor="nw", width=560)
+test_canvas.grid(column=1, row=1)
+
+timer_canvas = Canvas(width=100, height=36, bg=YELLOW, highlightthickness=0)
+timer_text = timer_canvas.create_text(50, 18, text="00:00", fill=RED, font=(FONT_NAME, 18, "normal"))
+timer_canvas.grid(column=2, row=2)
+
+entry_field = Entry(width=72)
+entry_field.grid(column=1, row=2)
+
+start = Button(text="Start", highlightthickness=0, command=start_test)
+start.grid(column=0, row=2)
+
+window.mainloop()
