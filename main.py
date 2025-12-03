@@ -12,6 +12,8 @@ window.title("Typing Speed Test")
 window.config(padx=100, pady=50, bg=YELLOW)
 timer: str | None = None
 current_word: str | None = None
+chars_completed = 0
+sample_words: list[str] | None = None
 
 
 def update_label(label_text):
@@ -38,6 +40,7 @@ def start_test():
 
 def load_text():
     global current_word
+    global sample_words
     with open("sample-text.txt") as sample_text:
         sample_contents = sample_text.read()
         sample_words = [word for word in sample_contents.split(' ') if len(word) >= 3]
@@ -47,21 +50,31 @@ def load_text():
 
 
 def end_test():
+    global chars_completed
     update_label("Test Complete")
     test_text.grid_forget()
-    score_text.insert('1.0', "WPM: 0\nCPM: 0")
+    score_text.insert('1.0', f"WPM: {round(chars_completed / 5)}\nCPM: {chars_completed}")
     score_text.grid(column=1, row=1)
+
+
+def check_word(_event):
+    global chars_completed
+    global current_word
+    word_entered = entry_field.get().strip()
+    if word_entered == current_word:
+        chars_completed += len(word_entered)
+        entry_field.delete(0, END)
+        sample_words.pop(0)
+        current_word = sample_words[0]
 
 
 title = Label(text="Typing Speed Test", bg=YELLOW, fg=RED, font=(FONT_NAME, 48, ""))
 title.grid(column=1, row=0)
 
 # TODO: Advance text as user types
-# TODO: Track user's accuracy
-# TODO: Calculate CPM and WPM
 # TODO: Give the user a countdown before the test starts
-# TODO: Clear input after each word
 # TODO: Highlight current word
+# TODO: Refactor to OOP
 test_text = Text(width=72, height=3, bg="#fff", fg="#000", font=(FONT_NAME, 18, "normal"), wrap="word")
 test_text.grid(column=1, row=1)
 
@@ -72,6 +85,7 @@ timer_text = timer_canvas.create_text(50, 18, text="00:00", fill=RED, font=(FONT
 timer_canvas.grid(column=2, row=2)
 
 entry_field = Entry(width=72, font=(FONT_NAME, 18, "normal"))
+entry_field.bind('<space>', check_word)
 entry_field.grid(column=1, row=2)
 
 start = Button(text="Start", highlightthickness=0, command=start_test)
