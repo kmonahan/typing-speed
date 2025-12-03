@@ -11,6 +11,7 @@ window = Tk()
 window.title("Typing Speed Test")
 window.config(padx=100, pady=50, bg=YELLOW)
 timer: str | None = None
+current_word: str | None = None
 
 def update_label(label_text):
     title.config(text=label_text)
@@ -32,24 +33,35 @@ def start_test():
     count_down(timer_amt)
 
 def load_text():
+    global current_word
     with open("sample-text.txt") as sample_text:
         sample_contents = sample_text.read()
         sample_words = [word for word in sample_contents.split(' ') if len(word) >=3]
-        test_canvas.itemconfig(test_text, text=" ".join(sample_words[:20]))
+        test_text.insert('1.0', " ".join(sample_words))
+        current_word = sample_words[0]
+        entry_field.focus_set()
 
 
 title = Label(text="Typing Speed Test", bg=YELLOW, fg=RED, font=(FONT_NAME, 48, ""))
 title.grid(column=1, row=0)
 
-test_canvas = Canvas(width=580, height=128, bg="#fff")
-test_text = test_canvas.create_text(10, 10, fill="#000", font=(FONT_NAME, 18, "normal"), anchor="nw", width=560)
-test_canvas.grid(column=1, row=1)
+# TODO: Clear and show score after 1 minute
+# TODO: Advance text as user types
+# TODO: Track user's accuracy
+# TODO: Calculate CPM and WPM
+# TODO: Give the user a countdown before the test starts
+# TODO: Clear input after each word
+# test_canvas = Canvas(width=580, height=128, bg="#fff")
+# test_text = test_canvas.create_text(10, 10, fill="#000", font=(FONT_NAME, 18, "normal"), anchor="nw", width=560)
+# test_canvas.grid(column=1, row=1)
+test_text = Text(width=72, height=3, bg="#fff", fg="#000", font=(FONT_NAME, 18, "normal"), wrap="word")
+test_text.grid(column=1, row=1)
 
 timer_canvas = Canvas(width=100, height=36, bg=YELLOW, highlightthickness=0)
 timer_text = timer_canvas.create_text(50, 18, text="00:00", fill=RED, font=(FONT_NAME, 18, "normal"))
 timer_canvas.grid(column=2, row=2)
 
-entry_field = Entry(width=72)
+entry_field = Entry(width=72, font=(FONT_NAME, 18, "normal"))
 entry_field.grid(column=1, row=2)
 
 start = Button(text="Start", highlightthickness=0, command=start_test)
