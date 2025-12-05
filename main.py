@@ -64,14 +64,14 @@ def check_word(_event):
     if word_entered == current_word:
         chars_completed += len(word_entered)
         entry_field.delete(0, END)
-        sample_words.pop(0)
+        prev_word = sample_words.pop(0)
         current_word = sample_words[0]
+        test_text.delete('1.0', f"1.{len(prev_word) + 1}")
 
 
 title = Label(text="Typing Speed Test", bg=YELLOW, fg=RED, font=(FONT_NAME, 48, ""))
 title.grid(column=1, row=0)
 
-# TODO: Advance text as user types
 # TODO: Give the user a countdown before the test starts
 # TODO: Highlight current word
 # TODO: Refactor to OOP
