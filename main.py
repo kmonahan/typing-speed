@@ -46,6 +46,7 @@ def load_text():
         sample_words = [word for word in sample_contents.split(' ') if len(word) >= 3]
         test_text.insert('1.0', " ".join(sample_words))
         current_word = sample_words[0]
+        test_text.tag_add("highlightline", '1.0', f"1.{len(current_word)}")
         entry_field.focus_set()
 
 
@@ -67,15 +68,15 @@ def check_word(_event):
         prev_word = sample_words.pop(0)
         current_word = sample_words[0]
         test_text.delete('1.0', f"1.{len(prev_word) + 1}")
+        test_text.tag_add("highlightline", '1.0', f"1.{len(current_word)}")
 
 
 title = Label(text="Typing Speed Test", bg=YELLOW, fg=RED, font=(FONT_NAME, 48, ""))
 title.grid(column=1, row=0)
 
-# TODO: Give the user a countdown before the test starts
-# TODO: Highlight current word
 # TODO: Refactor to OOP
 test_text = Text(width=72, height=3, bg="#fff", fg="#000", font=(FONT_NAME, 18, "normal"), wrap="word")
+test_text.tag_configure("highlightline", font=(FONT_NAME, 18, "bold"))
 test_text.grid(column=1, row=1)
 
 score_text = Text(width=72, height=3, bg=YELLOW, fg="#000", font=(FONT_NAME, 18, "normal"), wrap="word", highlightthickness=0)
